@@ -12,7 +12,6 @@ import android.view.Surface
 import android.view.TextureView
 import android.view.View
 import android.view.ViewOutlineProvider
-import android.widget.Toast
 import kotlin.math.min
 import androidx.core.content.withStyledAttributes
 
@@ -187,6 +186,42 @@ class StreamView : TextureView {
     // region Методы настройки видео
 
     /**
+     * Устанавливает размер видео от декодера.
+     * Вызывается при получении SPS из потока.
+     */
+    fun setVideoSize(width: Int, height: Int) {
+        if (width > 0 && height > 0) {
+            mVideoWidth = width
+            mVideoHeight = height
+            mHasVideoSize = true
+            requestLayout()
+        }
+    }
+
+    /**
+     * Устанавливает поворот видео.
+     * @param rotation угол поворота в градусах (0, 90, 180, 270)
+     */
+    fun setVideoRotation(rotation: Int) {
+        if (rotation in 0..270 && rotation % 90 == 0) {
+            mVideoRotation = rotation
+            requestLayout()
+        }
+    }
+
+    /**
+     * Возвращает текущую ширину view для использования в RtspController
+     */
+    val currentWidth: Int
+        get() = measuredWidth
+
+    /**
+     * Возвращает текущую высоту view для использования в RtspController
+     */
+    val currentHeight: Int
+        get() = measuredHeight
+
+    /**
      * Устанавливает максимальный размер видео на основе размера экрана.
      * По умолчанию устанавливает соотношение сторон 16:9 (0.5625).
      */
@@ -315,27 +350,12 @@ class StreamView : TextureView {
 
 
     /**
-     * Получает Surface.
-     * Если Surface не готов, показывает Toast с предложением использовать callback.
+     * Получает Surface для отображения видео.
      *
      * @return Surface или null, если не готов
      */
     fun getSurface(): Surface? {
-        if (mSurface == null || !mSurface!!.isValid) {
-            if (DEBUG) {
-                Toast.makeText(
-                    context,
-                    "Surface is not ready. Use `setSurfaceReadyCallback()` to receive a notification when it is ready.",
-                    Toast.LENGTH_SHORT
-                ).show()
-                Log.d(
-                    TAG,
-                    "Surface is not ready. Use `setSurfaceReadyCallback()` to receive a notification when it is ready."
-                )
-            }
-            return null
-        }
-        return mSurface
+        return if (isSurfaceReady()) mSurface else null
     }
     // endregion
 
