@@ -9,7 +9,8 @@ android {
     }
 
     defaultConfig {
-        minSdk = 32
+        // Android 9 (API 28) — минимальная поддерживаемая версия
+        minSdk = 28
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
